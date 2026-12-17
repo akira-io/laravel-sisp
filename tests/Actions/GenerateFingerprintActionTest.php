@@ -256,3 +256,23 @@ it('leaves a blank token out of the fingerprint', function (?string $token): voi
     'empty' => [''],
     'spaces' => ['   '],
 ]);
+
+it('signs the token whatever the transaction code', function (string $transactionCode): void {
+    $fingerprint = $this->action->handle(requestFingerprintData([
+        'transactionCode' => $transactionCode,
+        'token' => '123456789',
+    ]));
+
+    expect($fingerprint)->toBe(requestFingerprintOf(requestFingerprintHead($transactionCode).'123456789'));
+})->with(['purchase' => '1', 'recharge' => '3', 'token cancellation' => '7']);
+
+it('trims a long run of spaces around a reference in linear time', function (): void {
+    $padding = str_repeat(' ', 200_000);
+
+    $fingerprint = $this->action->handle(requestFingerprintData([
+        'transactionCode' => '2',
+        'entityCode' => $padding.'00101'.$padding,
+    ]));
+
+    expect($fingerprint)->toBe(requestFingerprintOf(requestFingerprintHead('2').'101'));
+});
