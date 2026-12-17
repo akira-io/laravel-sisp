@@ -251,6 +251,23 @@ Invalid POST callbacks are rejected by `CallbackController` before transaction l
 
 The result page at `GET /sisp/callback?ref=<merchant_ref>` shows everything only for a URL signed by `BuildPaymentResultUrlAction`, which expires after 30 minutes. The POST callback and the signed cancel route redirect the customer to that URL. An unsigned, expired or altered link gets a reduced page: status, amount, currency, reference and refusal reason, without the merchant session, the invoice or the retry link, so a merchant reference alone does not open the retry form or the invoice. Unknown references redirect to `config('sisp.redirect_url', '/')`.
 
+### Request Fingerprint Formula
+
+`GenerateFingerprintAction` signs every payment request (specification section 2.4.1) by concatenating, in this order:
+
+1. Encoded `posAutCode`
+2. `timeStamp`
+3. `amount`, in thousandths
+4. `merchantRef`
+5. `merchantSession`
+6. `posID`
+7. `currency`
+8. `transactionCode`
+9. `entityCode`, only when not blank
+10. `referenceNumber`, only when not blank
+
+`entityCode` and `referenceNumber` belong to service payments (`2`) and phone recharges (`3`). They enter the fingerprint the way SISP reads them with `Long.parseLong`: trimmed, a leading `+` dropped and leading zeros removed (`00001` becomes `1`, `+2389912345` becomes `2389912345`). The zeros are stripped from the text, never through a numeric cast, so a long reference keeps every digit. A purchase that sends neither field is signed exactly as before.
+
 ### Callback Fingerprint Formulas
 
 SISP signs a success callback and an error callback with two different formulas, each concatenating a fixed, ordered list of fields before hashing with SHA-512 and base64-encoding the digest. `ValidatePaymentResponseFingerprintAction` picks the formula from `messageType`: exactly `6` uses the error formula, anything else (including a known `SuccessMessageType` case, an unrecognised value, or a null/empty `messageType`) uses the success formula (see the `messageType` table in [Payment Flow](./04-payment-flow.md#91-fingerprint-validation)).
