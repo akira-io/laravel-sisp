@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Akira\Sisp\Actions\BuildRequestPayloadAction;
+use Akira\Sisp\Actions\PostAutCode;
 use Akira\Sisp\Exceptions\MissingThreeDSecureDataException;
 use Akira\Sisp\ValueObjects\PaymentRequestData;
 
@@ -18,8 +19,8 @@ it('builds payment request payload using defaults and generated fingerprint', fu
         'currency' => '132',
         'transactionCode' => '1',
         'token' => 'TOK',
-        'entityCode' => 'ENT',
-        'referenceNumber' => 'REF',
+        'entityCode' => '00101',
+        'referenceNumber' => '000012345',
         'locale' => 'pt_PT',
     ]);
 
@@ -44,10 +45,11 @@ it('builds payment request payload using defaults and generated fingerprint', fu
         ->and($arr['merchantRef'])->toBe('MR-123')
         ->and($arr['merchantSession'])->toBe('MS-456')
         ->and($arr['token'])->toBe('TOK')
-        ->and($arr['entityCode'])->toBe('ENT')
-        ->and($arr['referenceNumber'])->toBe('REF')
+        ->and($arr['entityCode'])->toBe('00101')
+        ->and($arr['referenceNumber'])->toBe('000012345')
         ->and($arr['locale'])->toBe('pt_PT')
-        ->and($arr['fingerprint'])->toBe('aVX+WpYP7A9AqZs9clZMtoW1R2gci+QaZuQ1cRRgdKNzVFcx/48eJa9ow8DyWlFa918qJdGMsxxJ6z1guRordQ==');
+        ->and($arr['fingerprint'])->toBe(base64_encode(hash('sha512', resolve(PostAutCode::class)->handle()
+            .'2024-01-01 00:00:00'.'123450'.'MR-123'.'MS-456'.config('sisp.posID').'132'.'1'.'101'.'12345'.'TOK', true)));
 });
 
 it('does not include purchaseRequest when 3DS is disabled', function (): void {
