@@ -49,7 +49,7 @@ it('builds payment request payload using defaults and generated fingerprint', fu
         ->and($arr['referenceNumber'])->toBe('000012345')
         ->and($arr['locale'])->toBe('pt_PT')
         ->and($arr['fingerprint'])->toBe(base64_encode(hash('sha512', resolve(PostAutCode::class)->handle()
-            .'2024-01-01 00:00:00'.'123450'.'MR-123'.'MS-456'.config('sisp.posID').'132'.'1'.'101'.'12345', true)));
+            .'2024-01-01 00:00:00'.'123450'.'MR-123'.'MS-456'.config('sisp.posID').'132'.'1'.'101'.'12345'.'TOK', true)));
 });
 
 it('does not include purchaseRequest when 3DS is disabled', function (): void {

@@ -226,3 +226,33 @@ it('trims only the characters Java trims before parsing', function (): void {
 
     expect($fingerprint)->toBe(requestFingerprintOf(requestFingerprintHead('2')."\u{00A0}00101".'12345'));
 });
+
+it('appends the trimmed token of a token purchase right after the transaction code', function (): void {
+    $fingerprint = $this->action->handle(requestFingerprintData([
+        'transactionCode' => '6',
+        'token' => ' 123456789 ',
+    ]));
+
+    expect($fingerprint)->toBe(requestFingerprintOf(requestFingerprintHead('6').'123456789'));
+});
+
+it('appends the token after the entity code and the reference number of a service payment', function (): void {
+    $fingerprint = $this->action->handle(requestFingerprintData([
+        'transactionCode' => '2',
+        'entityCode' => '10001',
+        'referenceNumber' => '001000000',
+        'token' => '123456789',
+    ]));
+
+    expect($fingerprint)->toBe(requestFingerprintOf(requestFingerprintHead('2').'10001'.'1000000'.'123456789'));
+});
+
+it('leaves a blank token out of the fingerprint', function (?string $token): void {
+    $fingerprint = $this->action->handle(requestFingerprintData(['token' => $token]));
+
+    expect($fingerprint)->toBe(requestFingerprintOf(requestFingerprintHead('1')));
+})->with([
+    'null' => [null],
+    'empty' => [''],
+    'spaces' => ['   '],
+]);
