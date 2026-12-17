@@ -28,6 +28,25 @@ final readonly class GenerateFingerprintAction
             .($data['merchantSession'] ?? '')
             .($data['posID'] ?? '')
             .($data['currency'] ?? '')
-            .($data['transactionCode'] ?? '');
+            .($data['transactionCode'] ?? '')
+            .$this->asSispLong($data['entityCode'] ?? null)
+            .$this->asSispLong($data['referenceNumber'] ?? null);
+    }
+
+    private function asSispLong(int|string|null $value): string
+    {
+        $trimmed = mb_trim((string) $value);
+
+        if (preg_match('/^([+-]?)(\d+)$/', $trimmed, $matches) !== 1) {
+            return $trimmed;
+        }
+
+        $digits = mb_ltrim($matches[2], '0');
+
+        if ($digits === '') {
+            return '0';
+        }
+
+        return $matches[1] === '-' ? '-'.$digits : $digits;
     }
 }
