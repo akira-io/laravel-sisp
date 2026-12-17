@@ -207,3 +207,22 @@ it('signs the references of a service payment built through the facade', functio
         ->and($request->referenceNumber)->toBe('000000123')
         ->and($request->fingerprint)->toBe(requestFingerprintOf(requestFingerprintHead('2').'1001'.'123'));
 });
+
+it('signs a reference number sent without an entity code, and the reverse', function (array $fields, string $signed): void {
+    $fingerprint = $this->action->handle(requestFingerprintData(['transactionCode' => '3', ...$fields]));
+
+    expect($fingerprint)->toBe(requestFingerprintOf(requestFingerprintHead('3').$signed));
+})->with([
+    'reference number only' => [['entityCode' => '', 'referenceNumber' => '0009912345'], '9912345'],
+    'entity code only' => [['entityCode' => '00003', 'referenceNumber' => ' '], '3'],
+]);
+
+it('trims only the characters Java trims before parsing', function (): void {
+    $fingerprint = $this->action->handle(requestFingerprintData([
+        'transactionCode' => '2',
+        'entityCode' => "\u{00A0}00101",
+        'referenceNumber' => "\t000012345\n",
+    ]));
+
+    expect($fingerprint)->toBe(requestFingerprintOf(requestFingerprintHead('2')."\u{00A0}00101".'12345'));
+});

@@ -266,7 +266,9 @@ The result page at `GET /sisp/callback?ref=<merchant_ref>` shows everything only
 9. `entityCode`, only when not blank
 10. `referenceNumber`, only when not blank
 
-`entityCode` and `referenceNumber` belong to service payments (`2`) and phone recharges (`3`). They enter the fingerprint the way SISP reads them with `Long.parseLong`: trimmed, a leading `+` dropped and leading zeros removed (`00001` becomes `1`, `+2389912345` becomes `2389912345`). The zeros are stripped from the text, never through a numeric cast, so a long reference keeps every digit. A purchase that sends neither field is signed exactly as before.
+`entityCode` and `referenceNumber` belong to service payments (`2`) and phone recharges (`3`), and are signed whenever they are not blank, whatever the transaction code, as the SISP Java example does. They enter the fingerprint the way that example reads them with `Long.parseLong`: trimmed of the characters Java's `trim()` removes (code points up to U+0020), a leading `+` dropped and leading zeros removed (`00001` becomes `1`, `+2389912345` becomes `2389912345`). The zeros are stripped from the text, never through a numeric cast, so a long reference keeps every digit. Any other value, including one beyond the range of a Java `long`, is signed trimmed and unchanged; SISP cannot parse it and refuses the request. A purchase that sends neither field is signed exactly as before.
+
+Because the two references are concatenated without a separator once their zeros are removed, different pairs can sign the same text (`00101` with `000012345` and `10112` with `000000345` both sign `10112345`). This is the SISP formula and cannot be closed on the merchant side: compare the `merchantRespEntityCode` and `merchantRespReferenceNumber` of the callback with the values you sent before fulfilling a service payment.
 
 ### Callback Fingerprint Formulas
 

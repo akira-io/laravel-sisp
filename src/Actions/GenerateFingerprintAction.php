@@ -35,7 +35,7 @@ final readonly class GenerateFingerprintAction
 
     private function asSispLong(int|string|null $value): string
     {
-        $trimmed = mb_trim((string) $value);
+        $trimmed = $this->javaTrim($value);
 
         if (preg_match('/^([+-]?)(\d+)$/', $trimmed, $matches) !== 1) {
             return $trimmed;
@@ -48,5 +48,10 @@ final readonly class GenerateFingerprintAction
         }
 
         return $matches[1] === '-' ? '-'.$digits : $digits;
+    }
+
+    private function javaTrim(int|string|null $value): string
+    {
+        return preg_replace('/^[\x00-\x20]+|[\x00-\x20]+$/', '', (string) $value) ?? '';
     }
 }
