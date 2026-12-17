@@ -30,7 +30,8 @@ final readonly class GenerateFingerprintAction
             .($data['currency'] ?? '')
             .($data['transactionCode'] ?? '')
             .$this->asSispLong($data['entityCode'] ?? null)
-            .$this->asSispLong($data['referenceNumber'] ?? null);
+            .$this->asSispLong($data['referenceNumber'] ?? null)
+            .$this->javaTrim($data['token'] ?? null);
     }
 
     private function asSispLong(int|string|null $value): string
